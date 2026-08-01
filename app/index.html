@@ -1,0 +1,545 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Страница корректно отображается на телефонах и планшетах -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Калькулятор семейного бюджета — учёт доходов, расходов и целей накоплений">
+
+    <title>Калькулятор — Семейный бюджет</title>
+
+    <!-- Ранняя установка темы (без мигания при загрузке) -->
+    <script>
+        (function () {
+            var k = "familyBudgetTheme_v1";
+            var s = localStorage.getItem(k);
+            var d = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if ((s || (d ? "dark" : "light")) === "dark") {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+<main class="app">
+
+        <!-- Навигация: ссылка обратно на лендинг -->
+        <nav class="app-nav" aria-label="Навигация приложения">
+            <a class="app-nav__link" href="../index.html">← На главную</a>
+        </nav>
+
+        <!-- =====================================================
+             ШАПКА
+             ===================================================== -->
+
+        <header class="header">
+            <div>
+                <h1 class="header-title">Семейный бюджет</h1>
+
+                <p class="header-subtitle">
+                    Записывайте доходы и расходы, контролируйте баланс
+                    и следите за выполнением цели накоплений.
+                    Все данные сохраняются только в вашем браузере.
+                </p>
+            </div>
+
+            <div class="header-actions">
+                <button
+                    class="button button-secondary"
+                    id="exportButton"
+                    type="button"
+                >
+                    Экспорт CSV
+                </button>
+
+                <button
+                    class="button button-danger"
+                    id="openResetModalButton"
+                    type="button"
+                >
+                    Очистить данные
+                </button>
+            </div>
+        </header>
+
+        <!-- =====================================================
+             СВОДНАЯ ИНФОРМАЦИЯ
+             ===================================================== -->
+
+        <section class="card" aria-labelledby="summaryTitle">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title" id="summaryTitle">Общая картина</h2>
+                    <p class="card-description">
+                        Показатели рассчитываются по операциям с учётом выбранного периода.
+                    </p>
+                </div>
+            </div>
+
+            <div class="summary-grid">
+                <article class="summary-item">
+                    <div class="summary-label">Доходы</div>
+                    <div class="summary-value value-income" id="totalIncome">
+                        0 ₽
+                    </div>
+                    <div class="summary-note">
+                        Все поступления за выбранный период
+                    </div>
+                </article>
+
+                <article class="summary-item">
+                    <div class="summary-label">Расходы</div>
+                    <div class="summary-value value-expense" id="totalExpense">
+                        0 ₽
+                    </div>
+                    <div class="summary-note">
+                        Все траты за выбранный период
+                    </div>
+                </article>
+
+                <article class="summary-item">
+                    <div class="summary-label">Остаток</div>
+                    <div class="summary-value" id="totalBalance">
+                        0 ₽
+                    </div>
+                    <div class="summary-note" id="balanceNote">
+                        Доходы минус расходы
+                    </div>
+                </article>
+
+                <article class="summary-item">
+                    <div class="summary-label">Доля сбережений</div>
+                    <div class="summary-value" id="savingRate">
+                        0%
+                    </div>
+                    <div class="summary-note">
+                        Какую часть доходов удалось сохранить
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <div class="grid" style="margin-top: 22px;">
+            <!-- =================================================
+                 ЛЕВАЯ КОЛОНКА
+                 ================================================= -->
+
+            <div class="left-column">
+                <!-- Форма добавления операции -->
+
+                <section class="card" aria-labelledby="formTitle">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="formTitle">
+                                Добавить операцию
+                            </h2>
+
+                            <p class="card-description" id="formDescription">
+                                Заполните поля и нажмите «Добавить».
+                            </p>
+                        </div>
+                    </div>
+
+                    <form id="transactionForm" novalidate>
+                        <!-- Скрытое поле хранит ID операции при редактировании -->
+                        <input type="hidden" id="editId">
+
+                        <div class="form-grid">
+                            <div class="form-group form-group-full">
+                                <span class="form-label">Тип операции</span>
+
+                                <div class="type-switch">
+                                    <input
+                                        class="type-radio"
+                                        type="radio"
+                                        name="transactionType"
+                                        id="typeIncome"
+                                        value="income"
+                                    >
+
+                                    <label class="type-label" for="typeIncome">
+                                        + Доход
+                                    </label>
+
+                                    <input
+                                        class="type-radio"
+                                        type="radio"
+                                        name="transactionType"
+                                        id="typeExpense"
+                                        value="expense"
+                                        checked
+                                    >
+
+                                    <label class="type-label" for="typeExpense">
+                                        − Расход
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group form-group-full">
+                                <label class="form-label" for="transactionName">
+                                    Название
+                                </label>
+
+                                <input
+                                    class="input"
+                                    type="text"
+                                    id="transactionName"
+                                    maxlength="80"
+                                    placeholder="Например: продукты или зарплата"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="transactionAmount">
+                                    Сумма
+                                </label>
+
+                                <input
+                                    class="input"
+                                    type="number"
+                                    id="transactionAmount"
+                                    min="0.01"
+                                    step="0.01"
+                                    inputmode="decimal"
+                                    placeholder="0"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="transactionDate">
+                                    Дата
+                                </label>
+
+                                <input
+                                    class="input"
+                                    type="date"
+                                    id="transactionDate"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group form-group-full">
+                                <label class="form-label" for="transactionCategory">
+                                    Категория
+                                </label>
+
+                                <select
+                                    class="select"
+                                    id="transactionCategory"
+                                    required
+                                ></select>
+                            </div>
+
+                            <div class="form-group form-group-full">
+                                <label class="form-label" for="transactionNote">
+                                    Комментарий
+                                </label>
+
+                                <textarea
+                                    class="textarea"
+                                    id="transactionNote"
+                                    maxlength="200"
+                                    placeholder="Необязательно: магазин, получатель, пояснение..."
+                                ></textarea>
+
+                                <div class="form-hint">
+                                    До 200 символов. Поле можно оставить пустым.
+                                </div>
+                            </div>
+
+                            <div class="form-group form-group-full">
+                                <div class="form-actions">
+                                    <button
+                                        class="button button-primary"
+                                        id="submitButton"
+                                        type="submit"
+                                    >
+                                        Добавить операцию
+                                    </button>
+
+                                    <button
+                                        class="button button-secondary"
+                                        id="cancelEditButton"
+                                        type="button"
+                                        hidden
+                                    >
+                                        Отменить редактирование
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Цель накоплений -->
+
+                <section class="card" aria-labelledby="goalTitle">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="goalTitle">
+                                Цель накоплений
+                            </h2>
+
+                            <p class="card-description">
+                                Укажите сумму цели и уже накопленную сумму.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="goal-settings">
+                        <div class="form-group">
+                            <label class="form-label" for="goalAmount">
+                                Сумма цели
+                            </label>
+
+                            <input
+                                class="input"
+                                type="number"
+                                id="goalAmount"
+                                min="0"
+                                step="0.01"
+                                inputmode="decimal"
+                                placeholder="Например: 300000"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="savedAmount">
+                                Уже накоплено
+                            </label>
+
+                            <input
+                                class="input"
+                                type="number"
+                                id="savedAmount"
+                                min="0"
+                                step="0.01"
+                                inputmode="decimal"
+                                placeholder="Например: 50000"
+                            >
+                        </div>
+
+                        <button
+                            class="button button-primary"
+                            id="saveGoalButton"
+                            type="button"
+                        >
+                            Сохранить
+                        </button>
+                    </div>
+
+                    <div
+                        class="progress-shell"
+                        role="progressbar"
+                        aria-label="Прогресс накоплений"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                        id="goalProgressShell"
+                    >
+                        <div class="progress-bar" id="goalProgressBar"></div>
+                    </div>
+
+                    <div class="goal-result">
+                        <span id="goalProgressText">Цель пока не задана</span>
+                        <span id="goalRemainingText"></span>
+                    </div>
+                </section>
+
+                <!-- Расходы по категориям -->
+
+                <section class="card" aria-labelledby="categoriesTitle">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="categoriesTitle">
+                                Расходы по категориям
+                            </h2>
+
+                            <p class="card-description">
+                                Диаграмма учитывает текущие фильтры списка.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="category-list" id="categoryChart">
+                        <div class="empty-state">
+                            <div class="empty-icon">📊</div>
+                            Добавьте хотя бы один расход.
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- =================================================
+                 ПРАВАЯ КОЛОНКА
+                 ================================================= -->
+
+            <div class="right-column">
+                <section class="card" aria-labelledby="transactionsTitle">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="transactionsTitle">
+                                История операций
+                            </h2>
+
+                            <p class="card-description" id="operationsCount">
+                                Операций: 0
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Фильтры списка -->
+
+                    <div class="filters">
+                        <input
+                            class="input"
+                            type="search"
+                            id="searchInput"
+                            placeholder="Поиск по названию и комментарию"
+                            aria-label="Поиск операций"
+                        >
+
+                        <select
+                            class="select"
+                            id="typeFilter"
+                            aria-label="Фильтр по типу"
+                        >
+                            <option value="all">Все типы</option>
+                            <option value="income">Только доходы</option>
+                            <option value="expense">Только расходы</option>
+                        </select>
+
+                        <select
+                            class="select"
+                            id="categoryFilter"
+                            aria-label="Фильтр по категории"
+                        >
+                            <option value="all">Все категории</option>
+                        </select>
+
+                        <select
+                            class="select"
+                            id="periodFilter"
+                            aria-label="Фильтр по периоду"
+                        >
+                            <option value="all">За всё время</option>
+                            <option value="currentMonth">Текущий месяц</option>
+                            <option value="previousMonth">Прошлый месяц</option>
+                            <option value="currentYear">Текущий год</option>
+                        </select>
+                    </div>
+
+                    <!-- Таблица -->
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Операция</th>
+                                    <th>Категория</th>
+                                    <th>Тип</th>
+                                    <th>Сумма</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="transactionsBody"></tbody>
+                        </table>
+
+                        <div class="empty-state" id="emptyState">
+                            <div class="empty-icon">🧾</div>
+                            <strong>Операций пока нет</strong>
+                            <div style="margin-top: 7px;">
+                                Добавьте первый доход или расход.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <footer class="footer">
+            Данные хранятся локально в браузере с помощью LocalStorage.
+            При очистке данных браузера записи могут быть удалены.
+        </footer>
+    </main>
+
+    <!-- =========================================================
+         ОКНО ПОДТВЕРЖДЕНИЯ ОЧИСТКИ
+         ========================================================= -->
+
+    <div
+        class="modal-backdrop"
+        id="resetModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="resetModalTitle"
+    >
+        <div class="modal">
+            <h3 id="resetModalTitle">Удалить все данные?</h3>
+
+            <p>
+                Все доходы, расходы и настройки цели будут удалены
+                из этого браузера. Отменить действие будет невозможно.
+            </p>
+
+            <div class="modal-actions">
+                <button
+                    class="button button-secondary"
+                    id="closeResetModalButton"
+                    type="button"
+                >
+                    Отмена
+                </button>
+
+                <button
+                    class="button button-danger"
+                    id="confirmResetButton"
+                    type="button"
+                >
+                    Да, удалить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Небольшое всплывающее сообщение -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- =========================================================
+         КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМЫ
+
+         Расположена в правом нижнем углу экрана и не прокручивается
+         вместе со страницей (position: fixed).
+
+         При нажатии:
+         - светлая тема  →  тёмная тема
+         - тёмная тема   →  светлая тема
+
+         Выбранная тема сохраняется в LocalStorage браузера,
+         поэтому при следующем открытии сайта она восстановится.
+         ========================================================= -->
+    <button
+        class="theme-toggle"
+        id="themeButton"
+        type="button"
+        aria-label="Переключить тему оформления"
+        data-tooltip="Тёмная тема"
+        title="Переключить на тёмную тему"
+    >
+        🌙
+    </button>
+
+    <script src="../js/theme.js"></script>
+    <script src="../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Корректное отображение на телефонах и планшетах -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Семейный бюджет — простой калькулятор доходов и расходов. Данные хранятся локально в браузере.">
+
+    <title>Семейный бюджет — учёт финансов для всей семьи</title>
+
+    <!-- Ранняя установка темы до загрузки страницы -->
+    <script>
+        (function () {
+            var k = "familyBudgetTheme_v1";
+            var s = localStorage.getItem(k);
+            var d = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if ((s || (d ? "dark" : "light")) === "dark") {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/landing.css">
+</head>
+
+<body>
+    <!-- =====================================================
+         ГЛАВНАЯ СТРАНИЦА (ЛЕНДИНГ)
+         Знакомит с проектом и ведёт в калькулятор
+         ===================================================== -->
+
+    <div class="landing">
+
+        <!-- Шапка: логотип и навигация по секциям -->
+        <header class="landing-header">
+            <a class="landing-logo" href="index.html">
+                <span class="landing-logo__icon" aria-hidden="true">💰</span>
+                Семейный бюджет
+            </a>
+
+            <nav class="landing-nav" aria-label="Основная навигация">
+                <a href="#features">Возможности</a>
+                <a href="#how">Как работает</a>
+                <a href="app/index.html" class="button button-primary button-small">
+                    Открыть калькулятор
+                </a>
+            </nav>
+        </header>
+
+        <!-- Герой: главный экран с призывом открыть приложение -->
+        <section class="hero" aria-labelledby="heroTitle">
+            <div class="hero__content">
+                <div class="hero__badge">
+                    🔒 Без регистрации · данные только у вас
+                </div>
+
+                <h1 class="hero__title" id="heroTitle">
+                    Контролируйте <span>семейный бюджет</span> без таблиц и формул
+                </h1>
+
+                <p class="hero__text">
+                    Записывайте доходы и расходы, следите за балансом,
+                    ставьте цели накоплений и смотрите аналитику по категориям.
+                    Всё работает прямо в браузере — установка не нужна.
+                </p>
+
+                <div class="hero__actions">
+                    <a class="button button-primary" href="app/index.html">
+                        Начать учёт бесплатно
+                    </a>
+                    <a class="button button-secondary" href="#features">
+                        Узнать больше
+                    </a>
+                </div>
+
+                <p class="hero__note">
+                    Данные сохраняются в LocalStorage вашего браузера
+                </p>
+            </div>
+
+            <!-- Демо-карточка: показывает, как выглядит сводка в приложении -->
+            <aside class="hero__preview" aria-label="Пример сводки бюджета">
+                <h2 class="hero__preview-title">Пример за месяц</h2>
+
+                <div class="hero__stats">
+                    <article class="hero-stat">
+                        <div class="hero-stat__label">Доходы</div>
+                        <div class="hero-stat__value hero-stat__value--income">128 500 ₽</div>
+                    </article>
+
+                    <article class="hero-stat">
+                        <div class="hero-stat__label">Расходы</div>
+                        <div class="hero-stat__value hero-stat__value--expense">94 200 ₽</div>
+                    </article>
+
+                    <article class="hero-stat">
+                        <div class="hero-stat__label">Остаток</div>
+                        <div class="hero-stat__value hero-stat__value--balance">34 300 ₽</div>
+                    </article>
+
+                    <article class="hero-stat">
+                        <div class="hero-stat__label">Сбережения</div>
+                        <div class="hero-stat__value hero-stat__value--income">26,7%</div>
+                    </article>
+                </div>
+            </aside>
+        </section>
+
+        <!-- Блок возможностей приложения -->
+        <section class="section" id="features" aria-labelledby="featuresTitle">
+            <div class="section__header">
+                <h2 class="section__title" id="featuresTitle">Что умеет калькулятор</h2>
+                <p class="section__text">
+                    Всё необходимое для ежедневного учёта семейных финансов — в одном месте.
+                </p>
+            </div>
+
+            <div class="features">
+                <article class="feature-card">
+                    <div class="feature-card__icon" aria-hidden="true">📝</div>
+                    <h3 class="feature-card__title">Учёт операций</h3>
+                    <p class="feature-card__text">
+                        Добавляйте доходы и расходы с категориями, датами и комментариями.
+                        Редактируйте и удаляйте записи в любой момент.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-card__icon" aria-hidden="true">📊</div>
+                    <h3 class="feature-card__title">Аналитика</h3>
+                    <p class="feature-card__text">
+                        Сводка по доходам, расходам и остатку. Диаграмма расходов
+                        по категориям и фильтры по периоду.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-card__icon" aria-hidden="true">🎯</div>
+                    <h3 class="feature-card__title">Цели накоплений</h3>
+                    <p class="feature-card__text">
+                        Задайте сумму цели и отслеживайте прогресс —
+                        от отпуска до крупной покупки.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-card__icon" aria-hidden="true">🔍</div>
+                    <h3 class="feature-card__title">Поиск и фильтры</h3>
+                    <p class="feature-card__text">
+                        Быстро находите операции по названию, типу, категории
+                        или периоду — текущий месяц, прошлый, год.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-card__icon" aria-hidden="true">📥</div>
+                    <h3 class="feature-card__title">Экспорт CSV</h3>
+                    <p class="feature-card__text">
+                        Выгружайте данные в файл для Excel или Google Таблиц —
+                        удобно для отчётов и архива.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-card__icon" aria-hidden="true">🌙</div>
+                    <h3 class="feature-card__title">Светлая и тёмная тема</h3>
+                    <p class="feature-card__text">
+                        Переключайте оформление одной кнопкой.
+                        Выбор темы запоминается между визитами.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Пошаговая инструкция -->
+        <section class="section" id="how" aria-labelledby="howTitle">
+            <div class="section__header">
+                <h2 class="section__title" id="howTitle">Как начать за 3 шага</h2>
+                <p class="section__text">
+                    Открыли сайт — и уже через минуту ведёте учёт.
+                </p>
+            </div>
+
+            <div class="steps">
+                <article class="step-card">
+                    <h3 class="step-card__title">Откройте калькулятор</h3>
+                    <p class="step-card__text">
+                        Нажмите «Начать учёт» — приложение откроется
+                        в браузере без установки и регистрации.
+                    </p>
+                </article>
+
+                <article class="step-card">
+                    <h3 class="step-card__title">Добавьте операции</h3>
+                    <p class="step-card__text">
+                        Запишите зарплату, покупки, коммунальные платежи.
+                        Выберите категорию и дату — суммы посчитаются автоматически.
+                    </p>
+                </article>
+
+                <article class="step-card">
+                    <h3 class="step-card__title">Следите за балансом</h3>
+                    <p class="step-card__text">
+                        Смотрите сводку, ставьте цель накоплений
+                        и при необходимости экспортируйте данные в CSV.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Финальный призыв к действию -->
+        <section class="cta" aria-labelledby="ctaTitle">
+            <h2 class="cta__title" id="ctaTitle">Готовы навести порядок в финансах?</h2>
+            <p class="cta__text">
+                Откройте калькулятор и добавьте первую операцию —
+                это займёт меньше минуты.
+            </p>
+
+            <div class="cta__actions">
+                <a class="button button-primary" href="app/index.html">
+                    Перейти в калькулятор
+                </a>
+            </div>
+        </section>
+
+        <!-- Подвал лендинга -->
+        <footer class="landing-footer">
+            <p>© 2026 Семейный бюджет</p>
+            <p>Проект с открытым исходным кодом · HTML, CSS, JavaScript</p>
+        </footer>
+    </div>
+
+    <!-- Кнопка переключения темы — правый нижний угол -->
+    <button
+        class="theme-toggle"
+        id="themeButton"
+        type="button"
+        aria-label="Переключить тему оформления"
+        data-tooltip="Тёмная тема"
+        title="Переключить на тёмную тему"
+    >
+        🌙
+    </button>
+
+    <script src="js/theme.js"></script>
+    <script src="js/landing.js"></script>
+</body>
+</html>

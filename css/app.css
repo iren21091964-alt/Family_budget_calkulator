@@ -1,0 +1,457 @@
+﻿.app {
+    width: min(1440px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 30px 0 60px;
+}
+
+/* Навигация внутри приложения */
+.app-nav {
+    margin-bottom: 18px;
+}
+
+.app-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.16s ease;
+}
+
+.app-nav__link:hover {
+    color: var(--primary);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.header-title {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 46px);
+    line-height: 1.08;
+}
+
+.header-subtitle {
+    max-width: 760px;
+    margin: 10px 0 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 0.75fr) minmax(0, 1.25fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.left-column,
+.right-column {
+    display: grid;
+    gap: 22px;
+}
+
+.card {
+    overflow: hidden;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+}
+
+.card-title {
+    margin: 0;
+    font-size: 20px;
+}
+
+.card-description {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+/* =========================================================
+   5. ФОРМА
+   ========================================================= */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.form-group {
+    display: grid;
+    gap: 7px;
+}
+
+.form-group-full {
+    grid-column: 1 / -1;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.form-hint {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.input,
+.select,
+.textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    color: var(--text);
+    background: var(--card-secondary);
+    transition:
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
+}
+
+.textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+/*
+    Переключатель вида операции: доход или расход.
+*/
+.type-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card-secondary);
+}
+
+.type-radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.type-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.16s ease;
+}
+
+#typeIncome:checked + .type-label {
+    color: var(--income);
+    background: var(--income-soft);
+}
+
+#typeExpense:checked + .type-label {
+    color: var(--expense);
+    background: var(--expense-soft);
+}
+
+/* =========================================================
+   6. СВОДНЫЕ ПОКАЗАТЕЛИ
+   ========================================================= */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(150px, 1fr));
+    gap: 14px;
+}
+
+.summary-item {
+    min-height: 132px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card-secondary);
+}
+
+.summary-label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.summary-value {
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+    font-size: clamp(22px, 3vw, 31px);
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.summary-note {
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.value-income {
+    color: var(--income);
+}
+
+.value-expense {
+    color: var(--expense);
+}
+
+.value-positive {
+    color: var(--income);
+}
+
+.value-negative {
+    color: var(--expense);
+}
+
+/* =========================================================
+   7. ЦЕЛЬ НАКОПЛЕНИЙ
+   ========================================================= */
+
+.goal-settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.progress-shell {
+    height: 15px;
+    margin-top: 18px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--border);
+}
+
+.progress-bar {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--primary), var(--income));
+    transition: width 0.35s ease;
+}
+
+.goal-result {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* =========================================================
+   8. ФИЛЬТРЫ
+   ========================================================= */
+
+.filters {
+    display: grid;
+    grid-template-columns: minmax(190px, 1fr) repeat(3, minmax(130px, 0.45fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+/* =========================================================
+   9. ТАБЛИЦА ОПЕРАЦИЙ
+   ========================================================= */
+
+.table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 14px 13px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+th {
+    color: var(--muted);
+    background: var(--card-secondary);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:hover {
+    background: color-mix(in srgb, var(--primary-soft) 38%, transparent);
+}
+
+.transaction-name {
+    max-width: 240px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.transaction-note {
+    max-width: 260px;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.amount {
+    white-space: nowrap;
+    font-weight: 900;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.badge-income {
+    color: var(--income);
+    background: var(--income-soft);
+}
+
+.badge-expense {
+    color: var(--expense);
+    background: var(--expense-soft);
+}
+
+.table-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.empty-state {
+    padding: 46px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.empty-icon {
+    margin-bottom: 10px;
+    font-size: 42px;
+}
+
+/* =========================================================
+   10. АНАЛИТИКА ПО КАТЕГОРИЯМ
+   ========================================================= */
+
+.category-list {
+    display: grid;
+    gap: 16px;
+}
+
+.category-row {
+    display: grid;
+    gap: 8px;
+}
+
+.category-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 14px;
+}
+
+.category-name {
+    font-weight: 800;
+}
+
+.category-amount {
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.category-track {
+    height: 11px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--border);
+}
+
+.category-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+    transition: width 0.35s ease;
+}
+
+/* =========================================================
+   11. СООБЩЕНИЯ И МОДАЛЬНОЕ ОКНО
+   ========================================================= */
+
+/*
+    Кнопка переключения темы.
+    Закреплена в правом нижнем углу и всегда видна при прокрутке.
+*/

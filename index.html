@@ -44,6 +44,20 @@
             <nav class="landing-nav" aria-label="Основная навигация">
                 <a href="#features">Возможности</a>
                 <a href="#how">Как работает</a>
+
+                <!--
+                    Кнопка переключения темы в шапке.
+                    Работает в паре с плавающей кнопкой в правом нижнем углу.
+                -->
+                <button
+                    class="button button-secondary button-small theme-switch"
+                    id="themeButtonHeader"
+                    type="button"
+                    aria-label="Переключить на тёмную тему"
+                >
+                    🌙 Тёмная тема
+                </button>
+
                 <a href="app/index.html" class="button button-primary button-small">
                     Открыть калькулятор
                 </a>
@@ -233,19 +247,113 @@
         </footer>
     </div>
 
-    <!-- Кнопка переключения темы — правый нижний угол -->
+    <!-- =========================================================
+         ПЕРЕКЛЮЧЕНИЕ ТЕМЫ
+
+         Плавающая кнопка в правом нижнем углу (position: fixed).
+         При нажатии меняет светлую тему на тёмную и обратно.
+         Выбор сохраняется в LocalStorage — при следующем визите
+         тема восстановится автоматически.
+         ========================================================= -->
     <button
         class="theme-toggle"
         id="themeButton"
         type="button"
-        aria-label="Переключить тему оформления"
+        aria-label="Переключить на тёмную тему"
         data-tooltip="Тёмная тема"
         title="Переключить на тёмную тему"
     >
         🌙
     </button>
 
-    <script src="js/theme.js"></script>
+    <!--
+        Скрипт переключения темы для главной страницы.
+        Синхронизирует обе кнопки: в шапке и в углу экрана.
+    -->
+    <script>
+        (function () {
+            "use strict";
+
+            var THEME_KEY = "familyBudgetTheme_v1";
+
+            /*
+                Находим обе кнопки переключения темы на странице.
+            */
+            var themeButtons = [
+                document.getElementById("themeButton"),
+                document.getElementById("themeButtonHeader")
+            ].filter(Boolean);
+
+            /*
+                Применяет выбранную тему ко всей странице
+                и обновляет текст на кнопках.
+            */
+            function applyTheme(theme) {
+                document.documentElement.setAttribute("data-theme", theme);
+
+                themeButtons.forEach(function (button) {
+                    if (theme === "dark") {
+                        if (button.classList.contains("theme-toggle")) {
+                            button.textContent = "☀️";
+                        } else {
+                            button.textContent = "☀️ Светлая тема";
+                        }
+
+                        button.setAttribute("aria-label", "Переключить на светлую тему");
+                        button.setAttribute("data-tooltip", "Светлая тема");
+                        button.title = "Переключить на светлую тему";
+                    } else {
+                        if (button.classList.contains("theme-toggle")) {
+                            button.textContent = "🌙";
+                        } else {
+                            button.textContent = "🌙 Тёмная тема";
+                        }
+
+                        button.setAttribute("aria-label", "Переключить на тёмную тему");
+                        button.setAttribute("data-tooltip", "Тёмная тема");
+                        button.title = "Переключить на тёмную тему";
+                    }
+                });
+            }
+
+            /*
+                Переключает тему на противоположную и сохраняет выбор.
+            */
+            function toggleTheme() {
+                var currentTheme =
+                    document.documentElement.getAttribute("data-theme") || "light";
+                var nextTheme = currentTheme === "dark" ? "light" : "dark";
+
+                applyTheme(nextTheme);
+                localStorage.setItem(THEME_KEY, nextTheme);
+            }
+
+            /*
+                Загружает сохранённую тему или берёт системную настройку.
+            */
+            function loadSavedTheme() {
+                var savedTheme = localStorage.getItem(THEME_KEY);
+                var systemPrefersDark =
+                    window.matchMedia &&
+                    window.matchMedia("(prefers-color-scheme: dark)").matches;
+                var theme = savedTheme || (systemPrefersDark ? "dark" : "light");
+
+                applyTheme(theme);
+            }
+
+            /*
+                Вешаем обработчик клика на каждую кнопку темы.
+            */
+            themeButtons.forEach(function (button) {
+                button.addEventListener("click", toggleTheme);
+            });
+
+            loadSavedTheme();
+        })();
+    </script>
+
     <script src="js/landing.js"></script>
 </body>
+</html>
+
 </html>
